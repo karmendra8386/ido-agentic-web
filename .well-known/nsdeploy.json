@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "ido_ops",
+        "ido_ops_guide"
+      ],
+      "front_man": "ido_ops_guide",
+      "network": "ido_ops",
+      "url": "ido_ops"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

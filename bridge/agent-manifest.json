@@ -1,0 +1,1 @@
+{"actions":{"agentTools":["get_taxonomy","get_approval_policy"],"module":"./bridge-actions.js","version":1},"brand":"IDO Assistant (bridge)","networks":[{"description":"Bridge manifest for the IDO site: names the shared read actions other agent sites may call through bridge/action-bridge.html.","front_man":"ido_ops_guide","hocon":"../ido_ops.network.json","name":"ido_ops"}]}

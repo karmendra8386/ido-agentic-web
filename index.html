@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent Data Operations (IDO) — Open Agentic Web</title>
+<meta name="description" content="An open agentic website for IDO, the ETL operations agent for AWS Glue and Lambda: its 16-type incident taxonomy, two recorded incidents step by step, and the human-approval machinery that keeps it safe.">
+<link rel="agent-manifest" href="./agent-manifest.json">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>Intelligent Data Operations (IDO)</h1>
+  <p class="tagline">
+    IDO watches AWS Glue jobs and Lambda functions 24/7, classifies each
+    failure against a <strong>16-type taxonomy</strong>, and produces a
+    safe, minimal code fix for the most common cases. Where a fix is
+    uncertain or a schema change is involved, the agent stops and asks a
+    human — and <strong>never applies an update by itself</strong>.
+  </p>
+  <p class="meta">
+    This is an <a href="https://github.com/cognizant-ai-labs/agentic-web">open agentic website</a>
+    (MVP Profile 0.3): its agent network is published as
+    <a href="./agent-manifest.json"><code>agent-manifest.json</code></a> +
+    <a href="./ido_ops.network.json"><code>ido_ops.network.json</code></a>,
+    runs in your browser on your own model key, and other agent sites can
+    load the network <code>ido_ops</code> from this folder's URL.
+    IDO itself is described on its
+    <a href="https://devpost.com/software/intelligent-data-operations-ido">Devpost page</a>;
+    this site's source is the repository this page is served from.
+  </p>
+</header>
+
+<main>
+  <section aria-labelledby="explorer-heading">
+    <h2 id="explorer-heading">The system, the taxonomy, two real incidents</h2>
+    <p>
+      Everything below comes from IDO's own published description and
+      recorded runs — the taxonomy from its classifier, and two
+      end-to-end incidents from its demo capture (13 November 2026,
+      recorded on AWS's official local AWS Emulator; the same IDO code
+      now runs live on real AWS with Bedrock invoked at runtime). In the
+      first, a known bad-data failure is fixed after one human
+      confirmation. In the second, a data-quality failure the agent has
+      no runbook fix for takes the two-gate path. Note where each chain
+      pauses: apply is structurally blocked until the human's reply
+      arrives.
+    </p>
+    <div id="explorer"><p>Loading IDO's published description…</p></div>
+  </section>
+
+  <section aria-labelledby="loop-heading">
+    <h2 id="loop-heading">The loop, and where the human sits</h2>
+    <ol class="loop">
+      <li><strong>Detect.</strong> A Glue job or Lambda failure arrives
+        through EventBridge → SQS → the ido-pipeline Lambda, and the
+        engineer gets a failure-notice email immediately — before any
+        analysis.</li>
+      <li><strong>Classify.</strong> Deterministic local rules classify
+        first, against the 16-type taxonomy; Strands Agents on Amazon
+        Bedrock reasons about the messy cases the rules cannot settle.</li>
+      <li><strong>Fix in isolation.</strong> For known issues the agent
+        builds the fix in an isolated clone of the job and tests it
+        there. Production is never the test bed.</li>
+      <li><strong>Approve — human only.</strong> Known issues take one
+        final confirmation; unknown issues take two gates, plan first,
+        then the tested fix. A policy check in the code blocks any
+        apply that lacks the approval record.</li>
+      <li><strong>Learn, with permission.</strong> A resolved unknown
+        incident becomes a proposed library entry; only a human's
+        approval promotes it, so the same failure is a known issue
+        next time.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="assistant-heading" id="assistant">
+    <h2 id="assistant-heading">Ask the agent network</h2>
+    <p id="assistant-status">
+      The assistant runs the published <code>ido_ops</code> network in
+      your browser. It sends your messages, and the published data it
+      reads, to the LLM provider you choose in the settings — bring
+      your own key; this site pays for no model calls and receives none
+      of your data.
+    </p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div data-ns-slot="chat" class="ns-chat" aria-live="polite"></div>
+      <div data-ns-slot="agents"></div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="meta">
+    Built for the Cognizant Open Agentic Web Challenge (Devpost) on top of
+    IDO, first built for the AWS MSP AI Hackathon (submitted 11 December
+    2026). The agent network's instructions are public by design, like
+    page source. Licence: MIT.
+  </p>
+</footer>
+
+<script type="module" src="./app.js"></script>
+<script type="module" src="./site.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+{
+  "source": "IDO demo capture (dashboard-data.json, generated 2026-11-13) — recorded end-to-end runs of IDO on AWS's official local AWS Emulator; the same IDO code now runs live on real AWS. Steps are IDO's own recorded trace text, unedited except that embedded fix source code is not reproduced on this site.",
+  "capture_engine": "AWS Emulator v1.0.338 (AWS's official emulator — real local server on https://127.0.0.1:9297)",
+  "generated_at": "2026-11-13T04:01:14+0000",
+  "walkthroughs": [
+    {
+      "scenario": "glue-bad-data-unparseable-amount",
+      "track": "A",
+      "incident_id": "216d002d",
+      "subject_token": "[ETL-INCIDENT-216d002d]",
+      "steps": [
+        {
+          "n": 1,
+          "title": "Detection — failure signal observed",
+          "detail": "CloudWatch telemetry for glue job 'nightly-orders-etl' (run jr_002) reports state FAILED."
+        },
+        {
+          "n": 2,
+          "title": "EMAIL 1 — failure notice sent immediately",
+          "detail": "Before any analysis: an email from etl-agent@example.com to support-engineer@example.com says which job failed, when, and the failure signal — and plainly: \"I'm looking into it.\" No fix talk yet. (SES message 0100587e5ba1f544…)"
+        },
+        {
+          "n": 3,
+          "title": "Classification — analysis agent",
+          "detail": "Signature matched a known pattern: category 'bad_data', severity medium, confidence 0.92, brain mode 'rule'. Known issue = True — this is TRACK A. Analysis: glue:nightly-orders-etl run jr_002 -> bad_data (severity medium, confidence 0.92, known=True, brain=rule). Evidence: NumberFormatException: Cannot parse 'N/A' as decimal(10,2) in column 'amount' (record 48151) Why it matters: Malformed records would either crash the load or silently corrupt amounts downstream if forced through."
+        },
+        {
+          "n": 4,
+          "title": "EMAIL 2 — \"This is a known issue — we can fix it\"",
+          "detail": "The second email names the category and the fix strategy (quarantine-and-skip) and tells the engineer the agent will now build and test the fix in an isolated copy — production untouched, one more email to come before anything is applied. (SES message 0100849f84f72e9c…)"
+        },
+        {
+          "n": 5,
+          "title": "Development — fix built in isolated clone",
+          "detail": "Created isolated copy 'nightly-orders-etl-isolated-test' of 'nightly-orders-etl'. Strategy: quarantine-and-skip. Config patch (isolated copy only): {'--quarantine-prefix': 'quarantine/'}. The production job definition was not touched."
+        },
+        {
+          "n": 6,
+          "title": "Test — fix executed in isolated subprocess",
+          "detail": "Execution mode: isolated-subprocess. The fixed code ran against the dummy dataset: 53 rows in, 50 valid processed, 3 malformed quarantined. Script compiles: True. Production untouched: True. Overall passed: True."
+        },
+        {
+          "n": 7,
+          "title": "EMAIL 3 — final confirmation requested, chain pauses",
+          "detail": "The third email carries the fix, the test results, and the cost receipt, and asks for the FINAL CONFIRMATION. Status is now 'awaiting_approval' — apply is structurally blocked until a matching 'approve' reply arrives. Wrong-token and reject replies were tested separately and do not unblock it. (SES message 0100fd32280598ca…)"
+        },
+        {
+          "n": 8,
+          "title": "Human replies — approve (final confirmation)",
+          "detail": "The engineer replies 'approve' on the same thread. The reply is matched by the incident token and parsed as direction 'approve' at stage 'final'. Status: approved. (Simulated reply in this capture run.)"
+        },
+        {
+          "n": 9,
+          "title": "Apply — fix applied after final confirmation",
+          "detail": "Policy check passed (Glue/Lambda scope + final confirmation on record). Result: {'incident_id': '216d002d', 'applied': True, 'strategy_incident': 'bad_data'}. Final status: applied. Production job's original script location intact: True — on the emulator the 'apply' records the approved decision; in the real account this is where the isolated clone's definition is promoted."
+        }
+      ]
+    },
+    {
+      "scenario": "glue-data-quality-nulls-and-dupes",
+      "track": "B",
+      "incident_id": "e7dc9b98",
+      "subject_token": "[ETL-INCIDENT-e7dc9b98]",
+      "steps": [
+        {
+          "n": 1,
+          "title": "Detection — failure signal observed",
+          "detail": "CloudWatch telemetry for glue job 'customer-dim-etl' (run jr_103) reports state FAILED."
+        },
+        {
+          "n": 2,
+          "title": "EMAIL 1 — failure notice sent immediately",
+          "detail": "Same as every track: which job failed, when, the failure signal — \"I'm looking into it.\" (SES message 0100fc3a81de1066…)"
+        },
+        {
+          "n": 3,
+          "title": "Classification — analysis agent",
+          "detail": "Category 'data_quality', severity medium, confidence 0.92 — but there is NO runbook fix for this class, so Known issue = False. This is TRACK B: two human gates. Analysis: glue:customer-dim-etl run jr_103 -> data_quality (severity medium, confidence 0.92, known=False, brain=rule). Evidence: DataQualityException: rule NullCheck failed: 18.4% nulls in 'cust_id'; DuplicateCheck failed: 312 duplicate keys Why it matters: Bad keys and duplicates poison every join and aggregate built on this table."
+        },
+        {
+          "n": 4,
+          "title": "EMAIL 2 — analysis + plan; GATE 1: the agent waits",
+          "detail": "The second email carries the analysis and a concrete plan, then the agent STOPS. Proof the gate holds: isolated copy = None (none built), test result = None (nothing tested). Status: 'awaiting_plan_approval'. No fix work and no testing happens before the human's go-ahead. (SES message 0100627782e96fe6…)"
+        },
+        {
+          "n": 5,
+          "title": "Human replies — \"go ahead\" (gate 1 passed)",
+          "detail": "The engineer approves the PLAN (not any fix — none exists yet). Recorded as direction 'go-ahead' at stage 'plan'. Status: plan_approved. A go-ahead for a different incident would not unblock this one — tested. (Simulated reply in this capture run.)"
+        },
+        {
+          "n": 6,
+          "title": "Plan tested — in the isolated clone only",
+          "detail": "Only now is anything built: isolated copy 'customer-dim-etl-isolated-test'. dataset profile measured in the isolated clone; no fix applied, nothing promoted. Evidence measured on the dummy dataset: 50 rows, 0 null keys, 0 duplicate keys. Production untouched: True. Passed: True."
+        },
+        {
+          "n": 7,
+          "title": "EMAIL 3 — plan-test results; GATE 2: final confirmation",
+          "detail": "The third email (sent as part of the resume step above) carries the plan-test results and asks for the FINAL CONFIRMATION. Status: 'awaiting_approval'. A second 'go ahead' here would NOT satisfy this gate — only 'approve' does; that is tested too."
+        },
+        {
+          "n": 8,
+          "title": "Human replies — approve (gate 2 passed)",
+          "detail": "Direction 'approve' at stage 'final'. Both gates are now on record for this exact incident. Status: approved. (Simulated reply in this capture run.)"
+        },
+        {
+          "n": 9,
+          "title": "Apply — remediation applied after both gates",
+          "detail": "Policy check passed (Glue/Lambda scope + plan go-ahead + final confirmation, all for this incident). Result: {'incident_id': 'e7dc9b98', 'applied': True, 'strategy_incident': 'data_quality'}. Final status: applied. On the emulator the 'apply' records the approved decision; in the real account this is where the approved remediation is carried out."
+        }
+      ]
+    }
+  ]
+}
